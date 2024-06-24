@@ -30,7 +30,8 @@ This is why we created a small interface for the user to turn on the servers wit
 ## How we build it
 The micro-services are running on ECS, with the Fargate Launch Type. This means that the "desired count" value of the service should be set to at least 1 to make the services run, and if not, 0. 
 To do so, we set up a Lambda Function which:
-- Receives a number of desired services count (in practice defaults to 1 or 0), makes an `update_services` call via boto3, and then polls `describe_services` for 2 minutes until the `runningCount` value matches the desired value.
+- Receives a number of desired services count (in practice defaults to 1 or 0)
+- makes an `update_services` call via boto3, and then polls `describe_services` for 2 minutes until the `runningCount` value matches the desired value.
 For simplicity, this lambda function has a public URL (which is not ideal due to the risk of getting a high volume of requests). 
 
 A separate docker-compose.yaml file has been created in the `/lambda` folder to emulate the lambda function locally.
