@@ -19,3 +19,25 @@ We could set up a network load balancer connecting to ECS but this would increas
 So this is why we are setting EIP on EC2 instance (free tier eligible)
 
 script needed to register ECS configured AMI to ecs cluster
+
+
+# Allowing user to turn on servers from the web app.
+Each micro-service runs in containers managed by AWS Fargate. The containers are not part of the free-tier, so they cost money.
+Since we don’t have any user, it’s not worth paying the money. However, as a portfolio project, when someone comes to check out the website, we want them to be able to have access to its full functionalities, and independently. 
+
+This is why we created a small interface for the user to turn on the servers with a button. After a few minutes of inactivity (no request received), it would be automatically turn on
+
+## How we build it
+The micro-services are running on ECS, with the Fargate Launch Type. This means that the "desired count" value of the service should be set to at least 1 to make the services run, and if not, 0. 
+To do so, we set up a Lambda Function which:
+- Receives a number of desired services count (in practice defaults to 1 or 0), makes an `update_services` call via boto3, and then polls `describe_services` for 2 minutes until the `runningCount` value matches the desired value.
+For simplicity, this lambda function has a public URL (which is not ideal due to the risk of getting a high volume of requests). 
+
+A separate docker-compose.yaml file has been created in the `/lambda` folder to emulate the lambda function locally.
+
+Next to this, a Lambda Trigger is set up with a cron job to turn off the server every 15 minutes. Because a Lambda Trigger cannot pass parameters, the lambda function code infers the origin by looking for a `source` key in the event dictionary. A regular POST request does not contain `source`, while a Lambda Trigger event does.
+
+Second, a new route in the reverse proxy is set up, called `/servers` and accepts POST requests with body `desired_count: <int>`. This request is proxied to the Lambda function for execution.
+
+Third, a front-end banner is set up where the user can click to turn on the server.
+
