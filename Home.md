@@ -42,3 +42,11 @@ Second, a new route in the reverse proxy is set up, called `/servers` and accept
 
 Third, a front-end banner is set up where the user can click to turn on the server.
 
+
+# Authentication
+We use Auth0 as the main Identity Provider for OAuth and password authentication. The code is structured with an abstract base class `OAuthServiceProvider` which can be subclassed to add a new Identity Provider in the future.
+
+We decided to implement two Authentication System Patterns: [Backend For Frontend (BFF) Proxy](https://www.ietf.org/archive/id/draft-ietf-oauth-browser-based-apps-10.html#name-backend-for-frontend-bff-pr) on the Back-End and [JavaScript Applications Direct Access architecture](https://www.ietf.org/archive/id/draft-ietf-oauth-browser-based-apps-10.html#name-javascript-applications-acc) on the Front-End (not done yet). The reasons are: 1. It is interesting to learn both ways. 2. It allows to test OAuth-type user authorization without being dependent on a running Web Client.
+
+### Notes
+- We decided to not encrypt the password on client side before making HTTPS requests, after [considering this article](https://blog.huli.tw/2023/01/10/en/security-of-encrypt-or-hash-password-in-client-side/)
