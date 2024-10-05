@@ -50,3 +50,23 @@ We decided to implement two Authentication System Patterns: [Backend For Fronten
 
 ### Notes
 - We decided to not encrypt the password on client side before making HTTPS requests, after [considering this article](https://blog.huli.tw/2023/01/10/en/security-of-encrypt-or-hash-password-in-client-side/)
+
+## Authorizing users
+### Auth Service
+
+The Auth service exposes internally a gRPC server for token validation. Other services can pass the JWT received in their requests and obtain a validation. 
+The JWT contains already all claims and the user id. We simply validate that its authenticity is real.
+
+The Auth service runs both gRPC server and the main WSGI process in the same container, listening on a different port respectively.
+
+The gRPC service is described in its own gRPC repository and all services requiring to make use of it can simply pull from it and call its stub.
+
+In the future, we could create an internal library (via pip) so that we can avoid code duplication across services
+
+### Any service requiring token validation
+
+Any service can pull from the gRPC AuthTokenValidationProto and use the Stub to call the service. 
+
+The service simply needs to provide the Token and will get a bool as an answer.
+
+For each service, we create a decorator `login_required` that makes sure the provided token is valid, and if not raises an exception and stop the execution of the function.
